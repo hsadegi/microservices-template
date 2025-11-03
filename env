@@ -1,0 +1,4 @@
+MODEL_PATH=./Models/yoloe-11l-seg.pt
+MOBILE_DATASET=./Data/mobile_dataset.csv
+CAR_DATASET=./Data/car_dataset.csv
+APP_LOG_LEVEL=DEBUG
