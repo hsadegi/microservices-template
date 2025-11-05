@@ -25,7 +25,6 @@ class Settings(_SettingsSingleton):
         env_path = Path(env_path) if env_path else Path(__file__).resolve().parents[1] / ".env"
         if env_path.exists():
             load_dotenv(env_path)
-        # Public attributes
         self.MODEL_PATH: Optional[str] = os.environ.get("MODEL_PATH")
         self.MOBILE_DATASET: Optional[str] = os.environ.get("MOBILE_DATASET")
         self.CAR_DATASET: Optional[str] = os.environ.get("CAR_DATASET")
@@ -33,9 +32,9 @@ class Settings(_SettingsSingleton):
         self._initialized = True
 
     @classmethod
-    def get_instance(cls) -> "Settings":
+    def get_instance(cls) -> "Settings": #they should get instance with this module
         """Preferred accessor to guarantee singleton semantics."""
-        return cls()
+        return cls() # return class itself not an instance
 
 # Backwards-compatible alias, e.g. from globalvariables import settings; settings.instance
 instance = Settings.get_instance()

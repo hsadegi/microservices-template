@@ -1,4 +1,5 @@
 from __future__ import annotations
+import asyncio
 from abc import ABC, abstractmethod
 from threading import Lock
 from typing import Generic, TypeVar
@@ -10,9 +11,13 @@ OutDTO = TypeVar("OutDTO", bound=BaseModel)
 
 
 class BaseService(ABC, Generic[InDTO, OutDTO]):
-    """کلاس انتزاعی استاندارد سرویس.
-    - الگوی Singleton برای نمونه سرویس
-    - پیاده‌سازی __call__ برای اجرای کار نهایی
+    """Standard abstract service class (Async version).
+    
+    - Implements the Singleton pattern for the service instance.
+    - Implements an async __call__ method for final execution.
+    
+    This class prevents direct instantiation; the only way to create
+    an instance is to use the get_instance() class method.
     """
 
     _instance = None
@@ -24,27 +29,28 @@ class BaseService(ABC, Generic[InDTO, OutDTO]):
 
     @classmethod
     def get_instance(cls) -> "BaseService":
-        """ایجاد/دریافت نمونه Singleton به صورت thread-safe."""
+        """Gets the thread-safe singleton instance of the service."""
         if cls._instance is None:
             with cls._lock:
                 if cls._instance is None:
                     cls._instance = cls.__new__(cls)
-                    # Run __init__ once
+                    # Run __init__ once. __init__ should NOT be async.
                     cls._instance.__init__()  # type: ignore
         return cls._instance
 
-    # Optional alias
-    instance = get_instance
 
-    def __call__(self, input_dto: InDTO) -> OutDTO:
-        """اجرای نهایی سرویس.
-        اعتبارسنجی نوع ورودی/خروجی بر عهده Pydantic و پیاده‌سازی سرویس است.
+    async def __call__(self, input_dto: InDTO) -> OutDTO:
+        """Asynchronously executes the service's core logic.
+        
+        This method validates that the input is a Pydantic model
+        before passing it to the concrete _process method.
         """
         if not isinstance(input_dto, BaseModel):
             raise TypeError("input_dto must be a Pydantic BaseModel subtype")
-        return self._process(input_dto)
+        # Calls the main service logic asynchronously
+        return await self._process(input_dto)
 
     @abstractmethod
-    def _process(self, input_dto: InDTO) -> OutDTO:  # pragma: no cover - must be implemented
-        """منطق اصلی سرویس توسط کلاس فرزند پیاده‌سازی می‌شود."""
+    async def _process(self, input_dto: InDTO) -> OutDTO:  # pragma: no cover - must be implemented
+        """The main service logic must be implemented by the child class."""
         raise NotImplementedError
